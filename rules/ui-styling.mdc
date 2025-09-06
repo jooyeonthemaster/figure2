@@ -1,0 +1,217 @@
+---
+description: UI 스타일링 및 디자인 시스템 가이드 - CSS, Tailwind, 반응형 디자인, 커스텀 스타일
+globs: "**/*.{css,scss,sass},tailwind.config.*"
+---
+
+# UI 스타일링 및 디자인 시스템 가이드
+
+## 🎯 CSS 변수 시스템
+
+### 기본 컬러 팔레트
+```css
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --primary: #0070f3;
+  --secondary: #666666;
+  --accent: #ff0080;
+  --muted: #f6f6f6;
+  --border: #e5e5e5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --muted: #1a1a1a;
+    --border: #333333;
+  }
+}
+```
+
+### 확장 컬러 시스템 (K-POP/네온 테마)
+```css
+:root {
+  /* 브랜드 컬러 */
+  --brand-primary: #ff2d95; /* neon pink */
+  --brand-secondary: #00e5ff; /* neon cyan */
+  --brand-accent: #ffe27a; /* neon yellow */
+  --brand-purple: #8a2be2; /* electric purple */
+  
+  /* 상태 컬러 */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--brand-primary);
+  --color-secondary: var(--brand-secondary);
+  --color-accent: var(--brand-accent);
+  --color-purple: var(--brand-purple);
+}
+```
+
+## 📐 반응형 디자인 규칙
+
+### 브레이크포인트 시스템
+- **xs**: 375px (Extra small devices - 작은 모바일)
+- **sm**: 640px (Small devices - 모바일)
+- **md**: 768px (Medium devices - 태블릿)
+- **lg**: 1024px (Large devices - 데스크탑)
+- **xl**: 1280px (Extra large devices - 큰 데스크탑)
+- **2xl**: 1536px (2X large devices - 초대형)
+
+### 모바일 퍼스트 접근법
+```css
+/* 기본 스타일 (모바일) */
+.container {
+  padding: 1rem;
+  font-size: 0.875rem;
+}
+
+/* 태블릿 이상 */
+@media (min-width: 768px) {
+  .container {
+    padding: 1.5rem;
+    font-size: 1rem;
+  }
+}
+
+/* 데스크탑 이상 */
+@media (min-width: 1024px) {
+  .container {
+    padding: 2rem;
+    font-size: 1.125rem;
+  }
+}
+```
+
+## ✨ 애니메이션 및 이펙트
+
+### 글래스모피즘 효과
+```css
+.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.glass:hover {
+  background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.06));
+  border: 1px solid rgba(255,255,255,0.2);
+  transform: translateY(-2px);
+  transition: all 0.3s ease;
+}
+```
+
+### 그라디언트 텍스트 애니메이션
+```css
+.gradient-text {
+  background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rotate-gradient 4s ease-in-out infinite;
+}
+
+@keyframes rotate-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+```
+
+### 3D 텍스트 효과
+```css
+.text-3d {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-shadow: 
+    1px 1px 0 rgba(255, 45, 149, 0.8),
+    2px 2px 0 rgba(255, 45, 149, 0.7),
+    3px 3px 0 rgba(255, 45, 149, 0.6),
+    4px 4px 0 rgba(255, 45, 149, 0.5),
+    0 0 20px rgba(255, 45, 149, 0.4),
+    0 0 40px rgba(0, 229, 255, 0.3);
+  filter: drop-shadow(0 0 30px rgba(255, 45, 149, 0.5));
+}
+```
+
+## 🎨 커스텀 UI 요소
+
+### 커스텀 스크롤바
+```css
+/* WebKit 브라우저 (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, var(--brand-secondary), var(--brand-accent));
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary) rgba(0, 0, 0, 0.1);
+}
+```
+
+### 커스텀 커서 시스템
+```css
+/* 커스텀 커서 스타일 */
+.cursor-dot, .cursor-ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-accent);
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 24px var(--brand-primary), 0 0 40px var(--brand-secondary);
+}
+
+/* 네이티브 커서 숨기기 (데스크탑만) */
+@media (pointer: fine) {
+  html, body { cursor: none; }
+}
+
+/* 인터랙티브 요소 표시 */
+[data-cursor="hover"], a, button {
+  cursor: none;
+}
+```
+
+---
+
+**이 가이드는 일관된 디자인 시스템과 최적화된 스타일링을 위한 표준을 제공합니다.**

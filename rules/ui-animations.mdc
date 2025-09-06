@@ -1,0 +1,306 @@
+---
+description: UI 애니메이션 및 인터랙션 가이드 - Framer Motion, 스크롤 애니메이션, 호버 효과
+globs: "src/components/**/*.{tsx,jsx}"
+---
+
+# UI 애니메이션 및 인터랙션 가이드
+
+## 🎬 Framer Motion 기본 패턴
+
+### 설치 및 기본 설정
+```bash
+npm install framer-motion
+```
+
+### 기본 애니메이션 컴포넌트
+```tsx
+import { motion } from "framer-motion";
+
+// 페이드인 애니메이션
+export function FadeIn({ 
+  children, 
+  delay = 0,
+  duration = 0.6,
+  y = 20 
+}: { 
+  children: React.ReactNode; 
+  delay?: number;
+  duration?: number;
+  y?: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration, delay, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// 스케일 애니메이션
+export function ScaleIn({ 
+  children,
+  delay = 0,
+  scale = 0.8 
+}: { 
+  children: React.ReactNode;
+  delay?: number;
+  scale?: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ 
+        duration: 0.5, 
+        delay,
+        type: "spring", 
+        stiffness: 100 
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## 🌊 스크롤 기반 애니메이션
+
+### Intersection Observer 기반
+```tsx
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+
+export function ScrollReveal({ 
+  children,
+  threshold = 0.1,
+  margin = "-100px",
+  once = true 
+}: { 
+  children: React.ReactNode;
+  threshold?: number;
+  margin?: string;
+  once?: boolean;
+}) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { 
+    once, 
+    margin,
+    amount: threshold 
+  });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 75 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## 🎭 스태거 애니메이션
+
+### 기본 스태거 패턴
+```tsx
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.5 }
+  }
+};
+
+export function StaggerList({ 
+  items,
+  className = "" 
+}: { 
+  items: React.ReactNode[];
+  className?: string;
+}) {
+  return (
+    <motion.ul
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className={className}
+    >
+      {items.map((item, index) => (
+        <motion.li
+          key={index}
+          variants={itemVariants}
+          className="mb-4"
+        >
+          {item}
+        </motion.li>
+      ))}
+    </motion.ul>
+  );
+}
+```
+
+## 🎯 호버 및 인터랙션 애니메이션
+
+### 버튼 호버 효과
+```tsx
+export function AnimatedButton({ 
+  children,
+  onClick,
+  className = "",
+  variant = "default"
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  className?: string;
+  variant?: "default" | "scale" | "rotate" | "slide";
+}) {
+  const variants = {
+    default: {
+      hover: { scale: 1.05 },
+      tap: { scale: 0.95 }
+    },
+    scale: {
+      hover: { scale: 1.1 },
+      tap: { scale: 0.9 }
+    },
+    rotate: {
+      hover: { rotate: 5, scale: 1.05 },
+      tap: { rotate: -5, scale: 0.95 }
+    },
+    slide: {
+      hover: { x: 5, y: -5 },
+      tap: { x: 0, y: 0 }
+    }
+  };
+
+  return (
+    <motion.button
+      className={className}
+      onClick={onClick}
+      variants={variants[variant]}
+      whileHover="hover"
+      whileTap="tap"
+      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+    >
+      {children}
+    </motion.button>
+  );
+}
+```
+
+### 카드 호버 효과
+```tsx
+export function HoverCard({ 
+  children,
+  className = ""
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      className={className}
+      whileHover={{ 
+        y: -10,
+        scale: 1.02,
+        rotateX: 5,
+        rotateY: 5
+      }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ 
+        type: "spring", 
+        stiffness: 300, 
+        damping: 20 
+      }}
+      style={{
+        transformStyle: "preserve-3d",
+        perspective: 1000
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## 🌟 페이지 전환 애니메이션
+
+### 라우트 기반 애니메이션 (Next.js)
+```tsx
+// app/template.tsx
+'use client';
+
+import { motion } from 'framer-motion';
+
+export default function Template({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{
+        type: "spring",
+        stiffness: 260,
+        damping: 20,
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## 🚀 성능 최적화
+
+### 애니메이션 성능 팁
+```tsx
+// GPU 가속을 위한 transform 사용
+const optimizedVariants = {
+  hidden: { 
+    opacity: 0, 
+    transform: "translateY(20px)" // y 대신 transform 사용
+  },
+  visible: { 
+    opacity: 1, 
+    transform: "translateY(0px)"
+  }
+};
+
+// will-change 자동 관리
+export function OptimizedMotion({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      style={{ willChange: "transform, opacity" }}
+      onAnimationComplete={() => {
+        // 애니메이션 완료 후 will-change 제거
+        document.documentElement.style.setProperty('will-change', 'auto');
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+---
+
+**이 가이드는 Framer Motion을 활용한 고품질 애니메이션 구현을 위한 종합적인 패턴을 제공합니다.**

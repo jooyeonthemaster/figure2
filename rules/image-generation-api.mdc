@@ -1,0 +1,471 @@
+---
+description: Image Generation API development guidelines and best practices
+globs:
+  - "src/app/api/**/*.ts"
+  - "src/lib/**/*.ts" 
+  - "src/types/**/*.ts"
+  - "*.md"
+alwaysApply: true
+---
+
+# Image Generation API Guidelines
+
+## Overview
+This document provides comprehensive guidelines for building image generation APIs using modern AI services. These rules ensure consistent, maintainable, and production-ready implementation across projects.
+
+## Technology Stack Requirements
+
+### Core Dependencies
+```json
+{
+  "next": "15.5.0",
+  "react": "19.1.0",
+  "typescript": "^5",
+  "@google/genai": "^1.17.0",
+  "tailwindcss": "^4"
+}
+```
+
+### Environment Setup
+Create environment variables file (`@env.txt` or `.env.local`):
+```bash
+# AI Service Configuration
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_DEMO_MODE=false
+DISABLE_SAFETY_CHECKER=true
+
+# Application Settings
+NEXT_PUBLIC_APP_NAME=YourAppName
+NEXT_PUBLIC_APP_VERSION=1.0.0
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
+
+# File Upload Configuration
+NEXT_PUBLIC_MAX_FILE_SIZE=10485760
+NEXT_PUBLIC_ALLOWED_FILE_TYPES=image/jpeg,image/png,image/webp
+
+# Development Environment
+NODE_ENV=development
+```
+
+## API Architecture
+
+### 1. Main Generation Endpoint: `/api/generate`
+
+**Request Interface:**
+```typescript
+interface GenerateRequest {
+  imageBase64: string;
+  style: {
+    name: string;
+    description: string;
+    category: 'cute' | 'chibi' | 'realistic' | 'cartoon';
+  };
+  colors?: string[];
+  customPrompt?: string;
+}
+```
+
+**Response Interface:**
+```typescript
+interface GenerateResponse {
+  success: boolean;
+  data?: {
+    images: string[];
+    frontView: string;
+    backView?: string;
+    metadata: {
+      successCount: number;
+      failedCount: number;
+      requestId: string;
+      model: string;
+      provider: string;
+      hasFrontBack: boolean;
+      frontOnly?: boolean;
+    };
+  };
+  error?: string;
+}
+```
+
+### 2. Back View Generation: `/api/generate-back`
+
+**Request Interface:**
+```typescript
+interface GenerateBackRequest {
+  frontImage: string; // base64 front view image
+  style: {
+    name: string;
+    description: string;
+    category: 'cute' | 'chibi' | 'realistic' | 'cartoon';
+  };
+  customPrompt?: string;
+}
+```
+
+### 3. White Conversion: `/api/convert-to-white`
+
+**Request Interface:**
+```typescript
+interface ConvertToWhiteRequest {
+  figureImage: string; // base64 image
+  viewType: 'front' | 'back';
+}
+```
+
+## Service Implementation Guidelines
+
+### Gemini Service Class Structure
+```typescript
+class GeminiService {
+  private genAI: GoogleGenAI;
+  
+  constructor() {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
+      throw new Error('GEMINI_API_KEY is not configured');
+    }
+    this.genAI = new GoogleGenAI({ apiKey });
+  }
+
+  // Core Methods:
+  // - generateFigureImage()
+  // - convertToWhiteFigure()
+  // - analyzeImageForCharacterDescription()
+  // - optimizePromptForFigureGeneration()
+}
+```
+
+### Required Service Methods
+
+1. **Image Generation:**
+   - Model: `gemini-2.5-flash-image-preview`
+   - Supports reference image input
+   - Returns base64 encoded images
+   - Implements retry logic for API failures
+
+2. **Error Handling:**
+   - Implement retry mechanism (max 2 retries)
+   - Handle API rate limits
+   - Graceful fallback to demo mode
+
+3. **Image Optimization:**
+   - Maximum 4MB file size for Gemini API
+   - Base64 cleanup and validation
+   - MIME type verification
+
+## File Structure Requirements
+
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── generate/
+│   │   │   └── route.ts
+│   │   ├── generate-back/
+│   │   │   └── route.ts
+│   │   └── convert-to-white/
+│   │       └── route.ts
+├── lib/
+│   ├── geminiService.ts
+│   ├── constants.ts
+│   └── demoData.ts
+├── types/
+│   └── index.ts
+└── utils/
+    └── index.ts
+```
+
+## Type Definitions
+
+### Core Types
+```typescript
+export interface FigureStyle {
+  name: string;
+  description: string;
+  category: 'cute' | 'chibi' | 'realistic' | 'cartoon';
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+}
+
+export interface ImageGenerationRequest {
+  prompt: string;
+  referenceImage?: string;
+  style?: 'chibi' | 'cute' | 'realistic' | 'cartoon';
+  customPrompt?: string;
+  viewType?: 'front' | 'back';
+}
+
+export interface ImageGenerationResponse {
+  images: string[];
+  frontView?: string;
+  backView?: string;
+  success: boolean;
+  error?: string;
+  metadata?: {
+    model: string;
+    style: string;
+    prompt: string;
+    imageCount: number;
+    hasFrontBack: boolean;
+    viewType?: 'front' | 'back';
+  };
+}
+```
+
+## Constants Configuration
+
+```typescript
+export const FIGURE_STYLES = [
+  {
+    name: 'Cute Chibi',
+    description: 'Round and adorable chibi style',
+    category: 'chibi' as const,
+    preview: '/styles/chibi.jpg',
+  },
+  {
+    name: 'Simple Cute',
+    description: 'Clean and simple cute style',
+    category: 'cute' as const,
+    preview: '/styles/cute.jpg',
+  },
+  {
+    name: 'Cartoon Style',
+    description: 'Bright and cheerful cartoon style',
+    category: 'cartoon' as const,
+    preview: '/styles/cartoon.jpg',
+  },
+  {
+    name: 'Mini Realistic',
+    description: 'Small but detailed realistic style',
+    category: 'realistic' as const,
+    preview: '/styles/realistic.jpg',
+  },
+] as const;
+
+export const COLOR_PALETTES = [
+  {
+    name: 'Pastel Pink',
+    colors: ['#FFB6C1', '#FFC0CB', '#FFCCCB', '#FFE4E1'],
+  },
+  {
+    name: 'Soft Blue',
+    colors: ['#87CEEB', '#B0E0E6', '#ADD8E6', '#E0F6FF'],
+  },
+  // Add more palettes as needed
+] as const;
+
+export const FILE_CONFIG = {
+  maxSize: 10 * 1024 * 1024, // 10MB
+  allowedTypes: ['image/jpeg', 'image/png', 'image/webp'],
+  allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp'],
+} as const;
+```
+
+## Prompt Engineering Guidelines
+
+### Figure Generation Prompts
+- Use Nendoroid-style specifications
+- Maintain 1.5-head-tall proportions
+- Specify 3D printing compatibility
+- Include material specifications (PVC/ABS plastic)
+- Enforce minimum 3mm thickness for all parts
+
+### Key Prompt Elements
+```typescript
+const FIGURE_PROMPT_TEMPLATE = `
+🎯 CHARACTER PERSONALITY & STYLE REQUIREMENTS:
+- Transform this character into a premium Nendoroid collectible figure
+- CRITICAL: Preserve ALL unique character traits, personality, and distinctive features
+- Style preference: {style.description}
+
+🚨 MANDATORY: Even if the source image is flat, 2D artwork, or simple drawing, 
+you MUST create a realistic 3D Nendoroid figure that captures the character's 
+essence and personality in physical collectible form.
+`;
+```
+
+## Error Handling Best Practices
+
+### API Route Error Handling
+```typescript
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    // Validation logic
+    
+    if (!requiredField) {
+      return NextResponse.json(
+        { success: false, error: 'Required field missing' },
+        { status: 400 }
+      );
+    }
+
+    // API call with service
+    const result = await service.method(body);
+    
+    if (!result.success) {
+      return NextResponse.json(
+        { success: false, error: result.error },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: result.data
+    });
+
+  } catch (error) {
+    console.error('API Error:', error);
+    return NextResponse.json(
+      { 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Unknown error occurred' 
+      },
+      { status: 500 }
+    );
+  }
+}
+```
+
+### Service Level Error Handling
+```typescript
+private async retryApiCall<T>(
+  apiCall: () => Promise<T>, 
+  maxRetries: number = 2, 
+  delay: number = 2000
+): Promise<T> {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      if (attempt > 1) {
+        console.log(`🔄 Retry ${attempt}/${maxRetries}...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+      return await apiCall();
+    } catch (error: unknown) {
+      console.error(`Attempt ${attempt} failed:`, error);
+      
+      if (attempt === maxRetries) {
+        throw error;
+      }
+      
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      if (errorMessage.includes('Internal error') || errorMessage.includes('500')) {
+        continue;
+      } else {
+        throw error;
+      }
+    }
+  }
+  throw new Error('All retries failed');
+}
+```
+
+## Security and Validation
+
+### Input Validation
+- Validate image format and size
+- Sanitize custom prompts
+- Check API key presence and format
+- Validate style categories against allowed values
+
+### Rate Limiting
+- Implement request throttling
+- Monitor API usage and costs
+- Set up demo mode for development
+
+## Demo Mode Implementation
+
+```typescript
+export const isDemoMode = (): boolean => {
+  return process.env.GEMINI_DEMO_MODE === 'true' || 
+         !process.env.GEMINI_API_KEY || 
+         process.env.GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY_HERE';
+};
+
+export const generateDemoResponse = (category: string) => {
+  // Return mock response for development
+  return {
+    success: true,
+    data: {
+      images: ['/demo/sample-figure.png'],
+      frontView: '/demo/sample-figure.png',
+      metadata: {
+        successCount: 1,
+        failedCount: 0,
+        requestId: `demo-${Date.now()}`,
+        model: 'demo-mode',
+        provider: 'Demo Service'
+      }
+    }
+  };
+};
+```
+
+## Performance Optimization
+
+### Image Processing
+- Optimize images before sending to API
+- Implement client-side compression
+- Use appropriate MIME types
+- Cache frequently used images
+
+### API Response Optimization
+- Stream responses for large images
+- Implement proper loading states
+- Use compression for API responses
+- Monitor response times and optimize prompts
+
+## Testing Guidelines
+
+### Unit Tests
+- Test all API endpoints
+- Mock external AI service calls
+- Validate request/response formats
+- Test error scenarios
+
+### Integration Tests
+- Test end-to-end image generation flow
+- Validate AI service integration
+- Test file upload and processing
+- Verify demo mode functionality
+
+## Deployment Considerations
+
+### Environment Variables
+- Secure API key management
+- Environment-specific configurations
+- Proper CORS settings
+- Rate limiting configuration
+
+### Monitoring
+- Log API usage and performance
+- Monitor error rates
+- Track generation success rates
+- Set up alerts for API failures
+
+## Version Compatibility
+
+### Current Tested Versions
+- Next.js: 15.5.0
+- React: 19.1.0
+- TypeScript: 5.x
+- @google/genai: 1.17.0
+- Tailwind CSS: 4.x
+
+### Migration Notes
+- Always test AI service compatibility with new versions
+- Update type definitions when upgrading dependencies
+- Verify API endpoint compatibility
+- Test prompt effectiveness after model updates
+
+---
+
+**Last Updated:** January 2025
+**Compatible Models:** Gemini 2.5 Flash Image Preview
+**Framework:** Next.js 15.x with App Router

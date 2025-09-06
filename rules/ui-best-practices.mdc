@@ -1,0 +1,315 @@
+---
+description: UI 베스트 프랙티스 및 최적화 가이드 - 성능, 접근성, SEO, 보안, 테스팅
+globs: "**/*.{tsx,jsx,ts,js}"
+---
+
+# UI 베스트 프랙티스 및 최적화 가이드
+
+## 🚀 성능 최적화
+
+### Dynamic Import 및 코드 분할
+```tsx
+import { lazy, Suspense } from "react";
+
+// 컴포넌트 레이지 로딩
+const LazyComponent = lazy(() => import("./HeavyComponent"));
+
+// 조건부 로딩
+const ConditionalComponent = lazy(() => 
+  import("./ConditionalComponent").then(module => ({
+    default: module.ConditionalComponent
+  }))
+);
+
+// 사용 예시
+export function App() {
+  return (
+    <div>
+      <Suspense fallback={<div>로딩 중...</div>}>
+        <LazyComponent />
+      </Suspense>
+    </div>
+  );
+}
+```
+
+### Image Optimization
+```tsx
+import Image from "next/image";
+
+// Next.js Image 컴포넌트 최적화
+export function OptimizedImage({ 
+  src, 
+  alt, 
+  width, 
+  height,
+  priority = false 
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  priority?: boolean;
+}) {
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      priority={priority}
+      placeholder="blur"
+      blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+      style={{
+        objectFit: 'cover',
+      }}
+    />
+  );
+}
+```
+
+### 메모이제이션 패턴
+```tsx
+import { memo, useMemo, useCallback } from "react";
+
+// React.memo로 컴포넌트 최적화
+const OptimizedComponent = memo(function OptimizedComponent({ 
+  data, 
+  onAction 
+}: {
+  data: any[];
+  onAction: (id: string) => void;
+}) {
+  // 복잡한 계산 메모이제이션
+  const processedData = useMemo(() => {
+    return data.map(item => ({
+      ...item,
+      processed: expensiveCalculation(item)
+    }));
+  }, [data]);
+
+  // 콜백 메모이제이션
+  const handleClick = useCallback((id: string) => {
+    onAction(id);
+  }, [onAction]);
+
+  return (
+    <div>
+      {processedData.map(item => (
+        <div key={item.id} onClick={() => handleClick(item.id)}>
+          {item.name}
+        </div>
+      ))}
+    </div>
+  );
+});
+```
+
+## ♿ 접근성 (a11y)
+
+### 시맨틱 HTML 사용
+```tsx
+// 좋은 예
+export function AccessibleForm() {
+  return (
+    <form>
+      <fieldset>
+        <legend>연락처 정보</legend>
+        
+        <label htmlFor="name">
+          이름 <span aria-label="필수">*</span>
+        </label>
+        <input 
+          id="name"
+          type="text" 
+          required
+          aria-describedby="name-error"
+        />
+        <div id="name-error" role="alert" aria-live="polite">
+          {/* 에러 메시지 */}
+        </div>
+
+        <label htmlFor="email">이메일</label>
+        <input 
+          id="email"
+          type="email"
+          aria-describedby="email-help"
+        />
+        <div id="email-help">
+          예: example@email.com
+        </div>
+      </fieldset>
+
+      <button type="submit">제출</button>
+    </form>
+  );
+}
+```
+
+### ARIA 속성 활용
+```tsx
+// 모달 접근성
+export function AccessibleModal({ 
+  isOpen, 
+  onClose, 
+  title, 
+  children 
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/80 flex items-center justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      onClick={onClose}
+    >
+      <div
+        id="modal"
+        className="bg-white p-6 rounded-lg max-w-md w-full"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id="modal-title" className="text-xl font-bold mb-4">
+          {title}
+        </h2>
+        {children}
+        <button 
+          onClick={onClose}
+          aria-label="모달 닫기"
+          className="absolute top-2 right-2"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+## 🔍 SEO 최적화
+
+### 메타데이터 관리 (Next.js 13+)
+```tsx
+// app/layout.tsx
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: {
+    template: '%s | 사이트명',
+    default: '기본 페이지 제목',
+  },
+  description: '사이트 설명',
+  keywords: ['키워드1', '키워드2', '키워드3'],
+  authors: [{ name: '작성자명' }],
+  openGraph: {
+    title: 'OG 제목',
+    description: 'OG 설명',
+    url: 'https://example.com',
+    siteName: '사이트명',
+    images: [
+      {
+        url: 'https://example.com/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'OG 이미지 설명',
+      },
+    ],
+    locale: 'ko_KR',
+    type: 'website',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+```
+
+## 🛡️ 보안 베스트 프랙티스
+
+### 환경 변수 보안
+```typescript
+// lib/env.ts
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']),
+  NEXT_PUBLIC_API_URL: z.string().url(),
+  DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(32),
+});
+
+export const env = envSchema.parse(process.env);
+
+// 사용 시
+import { env } from '@/lib/env';
+
+const apiUrl = env.NEXT_PUBLIC_API_URL; // 타입 안전
+```
+
+### XSS 방지
+```tsx
+import DOMPurify from 'isomorphic-dompurify';
+
+// 안전한 HTML 렌더링
+export function SafeHTML({ content }: { content: string }) {
+  const sanitizedContent = DOMPurify.sanitize(content);
+  
+  return (
+    <div 
+      dangerouslySetInnerHTML={{ __html: sanitizedContent }}
+    />
+  );
+}
+
+// 사용자 입력 검증
+const userInputSchema = z.string()
+  .min(1, '내용을 입력해주세요')
+  .max(1000, '1000자 이하로 입력해주세요')
+  .refine(
+    (val) => !/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi.test(val),
+    '스크립트 태그는 허용되지 않습니다'
+  );
+```
+
+## 🎯 핵심 원칙
+
+### 1. 성능 우선
+- 필요한 것만 로드
+- 적절한 캐싱 전략
+- 이미지 최적화
+- 코드 분할
+
+### 2. 접근성 필수
+- 시맨틱 HTML 사용
+- 키보드 네비게이션 지원
+- 스크린 리더 호환성
+- 색상 대비 준수
+
+### 3. SEO 고려
+- 적절한 메타데이터
+- 구조화된 데이터
+- 사이트맵 제공
+- 페이지 속도 최적화
+
+### 4. 보안 강화
+- 입력값 검증
+- XSS 방지
+- 환경 변수 보안
+- HTTPS 사용
+
+### 5. 유지보수성
+- 일관된 코드 스타일
+- 적절한 테스트 커버리지
+- 문서화
+- 에러 처리
+
+---
+
+**이 가이드는 고품질 웹 애플리케이션 개발을 위한 종합적인 베스트 프랙티스를 제공합니다.**

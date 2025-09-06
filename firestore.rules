@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 사용자 프로필 컬렉션
+    // 본인의 프로필만 읽기/쓰기 가능
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // 관리자는 모든 사용자 프로필 읽기 가능
+      allow read: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 피규어 생성 기록 컬렉션
+    match /generations/{generationId} {
+      // 본인이 생성한 기록만 읽기/쓰기 가능
+      allow read, write: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      
+      // 새 기록 생성 시 본인 UID와 일치해야 함
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.userId &&
+        validateGenerationData(request.resource.data);
+      
+      // 관리자는 모든 생성 기록 읽기/삭제 가능
+      allow read, delete: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 관리자 전용 컬렉션
+    match /admin/{document=**} {
+      allow read, write: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 앱 설정 및 통계 (읽기 전용)
+    match /app/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 공개 갤러리 (isPublic=true인 생성 기록들)
+    match /publicGallery/{generationId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        (request.auth.uid == resource.data.userId ||
+         request.auth.token.email in ['jooyeon74397430@gmail.com']);
+    }
+    
+    // 주문 관리
+    match /orders/{orderId} {
+      allow read, write: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.userId;
+      allow read, write: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 배송 정보
+    match /userShipping/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+
+    // 사용자 피드백 및 신고
+    match /feedback/{feedbackId} {
+      allow create: if request.auth != null;
+      allow read, write: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+  }
+  
+  // 생성 데이터 검증 함수
+  function validateGenerationData(data) {
+    return data.keys().hasAll(['userId', 'originalImage', 'generatedImages', 'style', 'createdAt']) &&
+           data.userId is string &&
+           data.originalImage is string &&
+           data.generatedImages is list &&
+           data.style is map &&
+           data.style.keys().hasAll(['name', 'description', 'category']) &&
+           data.style.category in ['cute', 'chibi', 'realistic', 'cartoon'];
+  }
+}
+
+

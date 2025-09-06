@@ -1,0 +1,636 @@
+---
+alwaysApply: true
+---
+# Three.js & React Three Fiber 개발 가이드
+
+## 🚀 라이브러리 설정
+
+### 필수 패키지
+```json
+{
+  "dependencies": {
+    "three": "^0.179.0",
+    "@react-three/fiber": "^9.3.0",
+    "@react-three/drei": "^10.7.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.179.0"
+  }
+}
+```
+
+### 설치 명령어
+```bash
+npm install three @react-three/fiber @react-three/drei
+npm install -D @types/three
+```
+
+## 🎯 기본 Canvas 구조
+
+### 기본 3D 컴포넌트 템플릿
+```tsx
+"use client";
+
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, Environment } from "@react-three/drei";
+import { Suspense } from "react";
+
+// 3D 씬 컴포넌트
+function Scene() {
+  return (
+    <>
+      {/* 조명 설정 */}
+      <ambientLight intensity={0.5} />
+      <pointLight position={[10, 10, 10]} />
+      <Environment preset="night" />
+      
+      {/* 3D 객체들 */}
+      <mesh>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="hotpink" />
+      </mesh>
+      
+      {/* 컨트롤 */}
+      <OrbitControls />
+    </>
+  );
+}
+
+// 메인 3D 컴포넌트
+export default function ThreeScene() {
+  return (
+    <div className="w-full h-screen">
+      <Canvas camera={{ position: [0, 0, 5], fov: 60 }}>
+        <Suspense fallback={null}>
+          <Scene />
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}
+```
+
+### Canvas 설정 옵션
+```tsx
+<Canvas
+  camera={{ 
+    position: [0, 0, 5], 
+    fov: 60,
+    near: 0.1,
+    far: 1000 
+  }}
+  dpr={[1, 2]} // 픽셀 비율 (성능 최적화)
+  gl={{ 
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance"
+  }}
+  shadows // 그림자 활성화
+>
+```
+
+## 🎨 컴포넌트 패턴
+
+### 반응형 3D 컴포넌트
+```tsx
+import { useThree } from "@react-three/fiber";
+import { useMemo } from "react";
+
+function ResponsiveScene() {
+  const { size, viewport } = useThree();
+  
+  // 화면 크기에 따른 설정 계산
+  const config = useMemo(() => {
+    const isMobile = size.width < 640;
+    return {
+      scale: isMobile ? 0.6 : 1.0,
+      position: isMobile ? [0, -1, 0] : [0, 0, 0],
+      fov: isMobile ? 75 : 60
+    };
+  }, [size.width]);
+  
+  return (
+    <mesh scale={config.scale} position={config.position}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial color="hotpink" />
+    </mesh>
+  );
+}
+```
+
+### 애니메이션 패턴
+```tsx
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+function AnimatedObject() {
+  const meshRef = useRef<THREE.Mesh>(null);
+  
+  useFrame(({ clock }) => {
+    if (meshRef.current) {
+      // 회전 애니메이션
+      meshRef.current.rotation.y = clock.getElapsedTime();
+      
+      // 부드러운 진동 효과
+      meshRef.current.position.y = Math.sin(clock.getElapsedTime()) * 0.5;
+    }
+  });
+  
+  return (
+    <mesh ref={meshRef}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial color="hotpink" />
+    </mesh>
+  );
+}
+```
+
+### Float 애니메이션 (Drei 활용)
+```tsx
+import { Float, Text3D } from "@react-three/drei";
+
+function FloatingText() {
+  return (
+    <Float
+      speed={0.9} // 애니메이션 속도
+      rotationIntensity={0.12} // 회전 강도
+      floatIntensity={0.6} // 부유 강도
+      floatingRange={[-0.06, 0.06]} // 부유 범위
+    >
+      <Text3D
+        font="/fonts/helvetiker_regular.typeface.json"
+        size={1}
+        height={0.2}
+        curveSegments={12}
+        bevelEnabled
+        bevelThickness={0.02}
+        bevelSize={0.02}
+      >
+        Hello 3D!
+        <meshNormalMaterial />
+      </Text3D>
+    </Float>
+  );
+}
+```
+
+## 🎭 텍스트 및 폰트
+
+### 3D 텍스트 구현
+```tsx
+import { Text3D } from "@react-three/drei";
+import { FontData } from "@react-three/drei/core/useFont";
+
+// 폰트 파일 import
+import helvetiker from "three/examples/fonts/helvetiker_regular.typeface.json";
+
+function TextComponent() {
+  const fontData = helvetiker as unknown as FontData;
+  
+  return (
+    <Text3D
+      font={fontData}
+      size={1}
+      height={0.2}
+      curveSegments={12}
+      bevelEnabled
+      bevelThickness={0.02}
+      bevelSize={0.02}
+      bevelOffset={0}
+      bevelSegments={5}
+      lineHeight={1}
+      letterSpacing={0.02}
+    >
+      3D TEXT
+      <meshStandardMaterial color="hotpink" />
+    </Text3D>
+  );
+}
+```
+
+### 2D 텍스트 (HTML 오버레이)
+```tsx
+import { Html } from "@react-three/drei";
+
+function HtmlText() {
+  return (
+    <Html
+      position={[0, 0, 0]}
+      center
+      distanceFactor={10}
+      occlude // 3D 객체에 가려지는 효과
+    >
+      <div className="text-white text-2xl font-bold">
+        HTML in 3D Space
+      </div>
+    </Html>
+  );
+}
+```
+
+## 💡 조명 시스템
+
+### 기본 조명 설정
+```tsx
+function Lighting() {
+  return (
+    <>
+      {/* 환경광 - 전체적인 밝기 */}
+      <ambientLight intensity={0.3} color="#ffffff" />
+      
+      {/* 방향광 - 태양광 효과 */}
+      <directionalLight
+        position={[10, 10, 5]}
+        intensity={1}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+      />
+      
+      {/* 점광원 - 특정 지점 조명 */}
+      <pointLight
+        position={[-4, 2, 2]}
+        intensity={0.7}
+        color="#ff2d95"
+        distance={10}
+        decay={2}
+      />
+      
+      {/* 스포트라이트 */}
+      <spotLight
+        position={[0, 10, 0]}
+        angle={0.3}
+        penumbra={1}
+        intensity={1}
+        castShadow
+      />
+    </>
+  );
+}
+```
+
+### 환경맵 사용
+```tsx
+import { Environment } from "@react-three/drei";
+
+function SceneWithEnvironment() {
+  return (
+    <>
+      {/* 사전 정의된 환경 */}
+      <Environment preset="sunset" />
+      
+      {/* 또는 커스텀 HDR 파일 */}
+      <Environment files="/hdri/environment.hdr" />
+      
+      {/* 또는 그라디언트 배경 */}
+      <Environment background>
+        <mesh scale={100}>
+          <sphereGeometry args={[1, 64, 64]} />
+          <meshBasicMaterial color="#87CEEB" side={THREE.BackSide} />
+        </mesh>
+      </Environment>
+    </>
+  );
+}
+```
+
+## ✨ 파티클 및 이펙트
+
+### Sparkles 파티클
+```tsx
+import { Sparkles } from "@react-three/drei";
+
+function ParticleEffect() {
+  return (
+    <>
+      {/* 메인 파티클 */}
+      <Sparkles
+        count={100} // 파티클 개수
+        scale={[10, 10, 10]} // 분포 범위
+        size={3} // 파티클 크기
+        speed={0.4} // 애니메이션 속도
+        color="#ff2d95" // 색상
+      />
+      
+      {/* 보조 파티클 */}
+      <Sparkles
+        count={50}
+        scale={[8, 8, 8]}
+        size={2}
+        speed={0.6}
+        color="#00e5ff"
+      />
+    </>
+  );
+}
+```
+
+### 커스텀 파티클 시스템
+```tsx
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+
+function CustomParticles({ count = 1000 }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  
+  const particles = useMemo(() => {
+    const temp = new THREE.Object3D();
+    const positions = new Float32Array(count * 3);
+    
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    }
+    
+    return positions;
+  }, [count]);
+  
+  useFrame(() => {
+    if (meshRef.current) {
+      // 파티클 애니메이션 로직
+    }
+  });
+  
+  return (
+    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
+      <sphereGeometry args={[0.1, 8, 8]} />
+      <meshBasicMaterial color="white" />
+    </instancedMesh>
+  );
+}
+```
+
+## 🎮 인터랙션 및 컨트롤
+
+### OrbitControls 설정
+```tsx
+import { OrbitControls } from "@react-three/drei";
+
+function InteractiveScene() {
+  return (
+    <>
+      <OrbitControls
+        enableZoom={true} // 줌 허용
+        enablePan={true} // 패닝 허용
+        enableRotate={true} // 회전 허용
+        autoRotate={false} // 자동 회전
+        autoRotateSpeed={0.5} // 자동 회전 속도
+        minDistance={2} // 최소 거리
+        maxDistance={10} // 최대 거리
+        minPolarAngle={Math.PI / 6} // 최소 각도
+        maxPolarAngle={Math.PI - Math.PI / 6} // 최대 각도
+        dampingFactor={0.05} // 감쇠 효과
+        enableDamping={true} // 감쇠 활성화
+      />
+    </>
+  );
+}
+```
+
+### 마우스 인터랙션
+```tsx
+import { useState } from "react";
+
+function InteractiveMesh() {
+  const [hovered, setHovered] = useState(false);
+  const [clicked, setClicked] = useState(false);
+  
+  return (
+    <mesh
+      scale={clicked ? 1.5 : 1}
+      onClick={() => setClicked(!clicked)}
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
+    >
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial 
+        color={hovered ? "hotpink" : "orange"} 
+      />
+    </mesh>
+  );
+}
+```
+
+## 🚀 성능 최적화
+
+### LOD (Level of Detail)
+```tsx
+import { Detailed } from "@react-three/drei";
+
+function OptimizedModel() {
+  return (
+    <Detailed distances={[0, 10, 20]}>
+      {/* 가까운 거리 - 고품질 */}
+      <mesh>
+        <sphereGeometry args={[1, 32, 32]} />
+        <meshStandardMaterial />
+      </mesh>
+      
+      {/* 중간 거리 - 중품질 */}
+      <mesh>
+        <sphereGeometry args={[1, 16, 16]} />
+        <meshStandardMaterial />
+      </mesh>
+      
+      {/* 먼 거리 - 저품질 */}
+      <mesh>
+        <sphereGeometry args={[1, 8, 8]} />
+        <meshBasicMaterial />
+      </mesh>
+    </Detailed>
+  );
+}
+```
+
+### 인스턴싱 (Instancing)
+```tsx
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+function InstancedObjects({ count = 1000 }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  
+  const transforms = useMemo(() => {
+    const temp = new THREE.Object3D();
+    const positions = [];
+    
+    for (let i = 0; i < count; i++) {
+      temp.position.set(
+        (Math.random() - 0.5) * 10,
+        (Math.random() - 0.5) * 10,
+        (Math.random() - 0.5) * 10
+      );
+      temp.updateMatrix();
+      positions.push(temp.matrix.clone());
+    }
+    
+    return positions;
+  }, [count]);
+  
+  return (
+    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
+      <boxGeometry args={[0.1, 0.1, 0.1]} />
+      <meshStandardMaterial />
+    </instancedMesh>
+  );
+}
+```
+
+### 메모이제이션
+```tsx
+import { useMemo } from "react";
+
+function OptimizedGeometry() {
+  // 복잡한 지오메트리는 메모이제이션
+  const geometry = useMemo(() => {
+    return new THREE.SphereGeometry(1, 32, 32);
+  }, []);
+  
+  const material = useMemo(() => {
+    return new THREE.MeshStandardMaterial({ color: "hotpink" });
+  }, []);
+  
+  return (
+    <mesh geometry={geometry} material={material} />
+  );
+}
+```
+
+## 📱 반응형 3D
+
+### 뷰포트 기반 스케일링
+```tsx
+import { useThree } from "@react-three/fiber";
+
+function ResponsiveText() {
+  const { viewport } = useThree();
+  
+  return (
+    <Text3D
+      font="/fonts/font.json"
+      size={Math.min(viewport.width / 8, 1)}
+      height={0.2}
+    >
+      RESPONSIVE
+      <meshStandardMaterial />
+    </Text3D>
+  );
+}
+```
+
+### 디바이스별 설정
+```tsx
+function DeviceOptimized() {
+  const { gl } = useThree();
+  
+  // 모바일 디바이스 감지
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent
+  );
+  
+  // 픽셀 비율 조정
+  gl.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio, 2));
+  
+  return (
+    <mesh scale={isMobile ? 0.7 : 1}>
+      <boxGeometry />
+      <meshStandardMaterial />
+    </mesh>
+  );
+}
+```
+
+## 🛠️ 타입 안전성
+
+### Three.js 타입 정의
+```tsx
+import * as THREE from "three";
+import { MeshProps } from "@react-three/fiber";
+
+interface CustomMeshProps extends MeshProps {
+  color?: string;
+  scale?: number;
+}
+
+function TypedMesh({ color = "white", scale = 1, ...props }: CustomMeshProps) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  
+  return (
+    <mesh ref={meshRef} scale={scale} {...props}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial color={color} />
+    </mesh>
+  );
+}
+```
+
+### 커스텀 훅 타입
+```tsx
+import { useRef, MutableRefObject } from "react";
+import * as THREE from "three";
+
+function useRotation(): [MutableRefObject<THREE.Mesh | null>, (speed: number) => void] {
+  const meshRef = useRef<THREE.Mesh>(null);
+  
+  const rotate = (speed: number) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.y += speed;
+    }
+  };
+  
+  return [meshRef, rotate];
+}
+```
+
+## 🚨 베스트 프랙티스
+
+### 1. 성능 고려사항
+- **Suspense 사용**: 로딩 상태 처리
+- **인스턴싱 활용**: 동일한 객체 다수 렌더링
+- **LOD 구현**: 거리별 품질 조정
+- **불필요한 리렌더링 방지**: useMemo, useCallback 활용
+
+### 2. 메모리 관리
+```tsx
+useEffect(() => {
+  return () => {
+    // 컴포넌트 언마운트 시 리소스 정리
+    geometry.dispose();
+    material.dispose();
+    texture.dispose();
+  };
+}, []);
+```
+
+### 3. 에러 처리
+```tsx
+import { ErrorBoundary } from "react-error-boundary";
+
+function ThreeScene() {
+  return (
+    <ErrorBoundary fallback={<div>3D 렌더링 오류</div>}>
+      <Canvas>
+        <Suspense fallback={<div>로딩 중...</div>}>
+          <Scene />
+        </Suspense>
+      </Canvas>
+    </ErrorBoundary>
+  );
+}
+```
+
+### 4. 접근성 고려
+```tsx
+<Canvas
+  aria-label="3D 인터랙티브 씬"
+  role="img"
+  tabIndex={0}
+>
+```
+
+---
+
+**이 가이드는 Next.js 프로젝트에서 Three.js와 React Three Fiber를 효율적으로 사용하기 위한 범용적인 패턴들을 제공합니다.**

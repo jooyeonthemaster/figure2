@@ -1,0 +1,74 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // 사용자별 원본 이미지 폴더
+    match /originals/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // 파일 크기 제한 (10MB)
+      allow write: if request.resource.size < 10 * 1024 * 1024;
+      
+      // 이미지 파일만 허용
+      allow write: if request.resource.contentType.matches('image/.*');
+    }
+    
+    // 생성된 피규어 이미지 폴더
+    match /generated/{userId}/{allPaths=**} {
+      // 소유자는 읽기/쓰기 가능
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // 공개 설정된 이미지는 모든 사용자가 읽기 가능
+      allow read: if true;
+      
+      // 파일 크기 제한 (20MB - 생성된 이미지는 더 클 수 있음)
+      allow write: if request.resource.size < 20 * 1024 * 1024;
+      
+      // 이미지 파일만 허용
+      allow write: if request.resource.contentType.matches('image/.*');
+    }
+    
+    // 생성된 피규어 이미지 폴더
+    match /figures/{userId}/{allPaths=**} {
+      // 소유자는 읽기/쓰기 가능
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // 공개 설정된 이미지는 모든 사용자가 읽기 가능
+      allow read: if true;
+      
+      // 파일 크기 제한 (20MB - 생성된 이미지는 더 클 수 있음)
+      allow write: if request.resource.size < 20 * 1024 * 1024;
+      
+      // 이미지 파일만 허용
+      allow write: if request.resource.contentType.matches('image/.*');
+    }
+    
+    // 관리자 전용 폴더
+    match /admin/{allPaths=**} {
+      allow read, write: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 공개 갤러리 이미지
+    match /gallery/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 앱 리소스 (아이콘, 샘플 이미지 등)
+    match /app-resources/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        request.auth.token.email in ['jooyeon74397430@gmail.com'];
+    }
+    
+    // 임시 파일 (24시간 후 자동 삭제)
+    match /temp/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.resource.size < 10 * 1024 * 1024;
+    }
+  }
+}
+
+
