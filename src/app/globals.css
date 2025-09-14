@@ -79,6 +79,82 @@ body {
   transform: translateY(-2px);
 }
 
+/* 글래스 카드 변형 - 재사용 가능한 유틸리티 */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  border: 2px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(10px);
+  transition: transform 200ms ease, border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+
+.glass-hover:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+  border-color: rgba(255, 255, 255, 0.20);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.glass-selected {
+  background: linear-gradient(180deg, rgba(255, 45, 149, 0.12), rgba(0, 229, 255, 0.10));
+  border-color: color-mix(in oklab, var(--brand-primary) 60%, white 40%);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand-primary) 20%, transparent 80%), 0 12px 36px rgba(0,0,0,0.18);
+}
+
+/* 태그용 칩 스타일 */
+.chip-glass {
+  background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.2));
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+
+/* 상단/하단 바 전용 글래스 */
+.glass-bar {
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255,255,255,0.16);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.10);
+}
+
+@media (prefers-color-scheme: light) {
+  .glass-bar {
+    background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.45));
+    border-color: rgba(0,0,0,0.06);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  }
+}
+
+/* 오로라 배경 유틸 */
+.aurora-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.aurora-bg::before,
+.aurora-bg::after {
+  content: "";
+  position: absolute;
+  inset: -20% -20% auto -20%;
+  height: 60%;
+  background: radial-gradient(60% 60% at 20% 30%, color-mix(in oklab, var(--brand-primary) 35%, transparent), transparent 70%),
+              radial-gradient(50% 50% at 80% 20%, color-mix(in oklab, var(--brand-secondary) 35%, transparent), transparent 70%),
+              radial-gradient(55% 55% at 50% 80%, color-mix(in oklab, var(--brand-accent) 30%, transparent), transparent 70%);
+  filter: blur(60px);
+  opacity: 0.5;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.aurora-bg::after {
+  inset: auto -20% -20% -20%;
+}
+
+/* 포커스 글로우 (키보드 접근성) */
+.focus-glow:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-secondary) 60%, white 40%), 0 0 0 6px color-mix(in oklab, var(--brand-secondary) 20%, transparent 80%);
+}
+
 /* 그라디언트 텍스트 애니메이션 */
 .gradient-text {
   background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary), var(--brand-accent));

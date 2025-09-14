@@ -1,0 +1,292 @@
+[
+  {
+    "scenario": "Active Young Female",
+    "recommendationCount": 3,
+    "recommendations": [
+      {
+        "rank": 1,
+        "number": 2,
+        "name": "만다린 오렌지",
+        "intensity": "medium",
+        "gender": "unisex",
+        "ageRange": "25-35세",
+        "traits": [
+          "활동적인",
+          "자유로운"
+        ]
+      },
+      {
+        "rank": 2,
+        "number": 1,
+        "name": "블랙베리",
+        "intensity": "light",
+        "gender": "female",
+        "ageRange": "20-30세",
+        "traits": [
+          "로맨틱한",
+          "사랑스러운"
+        ]
+      },
+      {
+        "rank": 3,
+        "number": 3,
+        "name": "라벤더",
+        "intensity": "strong",
+        "gender": "female",
+        "ageRange": "30-45세",
+        "traits": [
+          "차분한",
+          "우아한"
+        ]
+      }
+    ],
+    "diversity": {
+      "intensityLevels": [
+        "medium",
+        "light",
+        "strong"
+      ],
+      "genders": [
+        "unisex",
+        "female"
+      ],
+      "ageRanges": [
+        "25-35세",
+        "20-30세",
+        "30-45세"
+      ]
+    }
+  },
+  {
+    "scenario": "Sophisticated Business Woman",
+    "recommendationCount": 3,
+    "recommendations": [
+      {
+        "rank": 1,
+        "number": 1,
+        "name": "블랙베리",
+        "intensity": "light",
+        "gender": "female",
+        "ageRange": "20-30세",
+        "traits": [
+          "로맨틱한",
+          "사랑스러운"
+        ]
+      },
+      {
+        "rank": 2,
+        "number": 2,
+        "name": "만다린 오렌지",
+        "intensity": "medium",
+        "gender": "unisex",
+        "ageRange": "25-35세",
+        "traits": [
+          "활동적인",
+          "자유로운"
+        ]
+      },
+      {
+        "rank": 3,
+        "number": 3,
+        "name": "라벤더",
+        "intensity": "strong",
+        "gender": "female",
+        "ageRange": "30-45세",
+        "traits": [
+          "차분한",
+          "우아한"
+        ]
+      }
+    ],
+    "diversity": {
+      "intensityLevels": [
+        "light",
+        "medium",
+        "strong"
+      ],
+      "genders": [
+        "female",
+        "unisex"
+      ],
+      "ageRanges": [
+        "20-30세",
+        "25-35세",
+        "30-45세"
+      ]
+    }
+  },
+  {
+    "scenario": "Creative Artistic Person",
+    "recommendationCount": 3,
+    "recommendations": [
+      {
+        "rank": 1,
+        "number": 1,
+        "name": "블랙베리",
+        "intensity": "light",
+        "gender": "female",
+        "ageRange": "20-30세",
+        "traits": [
+          "로맨틱한",
+          "사랑스러운"
+        ]
+      },
+      {
+        "rank": 2,
+        "number": 2,
+        "name": "만다린 오렌지",
+        "intensity": "medium",
+        "gender": "unisex",
+        "ageRange": "25-35세",
+        "traits": [
+          "활동적인",
+          "자유로운"
+        ]
+      },
+      {
+        "rank": 3,
+        "number": 3,
+        "name": "라벤더",
+        "intensity": "strong",
+        "gender": "female",
+        "ageRange": "30-45세",
+        "traits": [
+          "차분한",
+          "우아한"
+        ]
+      }
+    ],
+    "diversity": {
+      "intensityLevels": [
+        "light",
+        "medium",
+        "strong"
+      ],
+      "genders": [
+        "female",
+        "unisex"
+      ],
+      "ageRanges": [
+        "20-30세",
+        "25-35세",
+        "30-45세"
+      ]
+    }
+  },
+  {
+    "scenario": "Calm Classic Woman",
+    "recommendationCount": 3,
+    "recommendations": [
+      {
+        "rank": 1,
+        "number": 3,
+        "name": "라벤더",
+        "intensity": "strong",
+        "gender": "female",
+        "ageRange": "30-45세",
+        "traits": [
+          "차분한",
+          "우아한"
+        ]
+      },
+      {
+        "rank": 2,
+        "number": 1,
+        "name": "블랙베리",
+        "intensity": "light",
+        "gender": "female",
+        "ageRange": "20-30세",
+        "traits": [
+          "로맨틱한",
+          "사랑스러운"
+        ]
+      },
+      {
+        "rank": 3,
+        "number": 2,
+        "name": "만다린 오렌지",
+        "intensity": "medium",
+        "gender": "unisex",
+        "ageRange": "25-35세",
+        "traits": [
+          "활동적인",
+          "자유로운"
+        ]
+      }
+    ],
+    "diversity": {
+      "intensityLevels": [
+        "strong",
+        "light",
+        "medium"
+      ],
+      "genders": [
+        "female",
+        "unisex"
+      ],
+      "ageRanges": [
+        "30-45세",
+        "20-30세",
+        "25-35세"
+      ]
+    }
+  },
+  {
+    "scenario": "Trendy Street Style",
+    "recommendationCount": 3,
+    "recommendations": [
+      {
+        "rank": 1,
+        "number": 1,
+        "name": "블랙베리",
+        "intensity": "light",
+        "gender": "female",
+        "ageRange": "20-30세",
+        "traits": [
+          "로맨틱한",
+          "사랑스러운"
+        ]
+      },
+      {
+        "rank": 2,
+        "number": 2,
+        "name": "만다린 오렌지",
+        "intensity": "medium",
+        "gender": "unisex",
+        "ageRange": "25-35세",
+        "traits": [
+          "활동적인",
+          "자유로운"
+        ]
+      },
+      {
+        "rank": 3,
+        "number": 3,
+        "name": "라벤더",
+        "intensity": "strong",
+        "gender": "female",
+        "ageRange": "30-45세",
+        "traits": [
+          "차분한",
+          "우아한"
+        ]
+      }
+    ],
+    "diversity": {
+      "intensityLevels": [
+        "light",
+        "medium",
+        "strong"
+      ],
+      "genders": [
+        "female",
+        "unisex"
+      ],
+      "ageRanges": [
+        "20-30세",
+        "25-35세",
+        "30-45세"
+      ]
+    }
+  }
+]

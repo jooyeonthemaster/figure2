@@ -14,13 +14,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FiguresAI - AI 네도로이드 피규어 생성기",
-  description: "AI로 만드는 나만의 네도로이드 스타일 피규어. 이미지를 업로드하고 원하는 스타일을 선택하면 AI가 멋진 피규어를 만들어드립니다.",
-  keywords: ["AI", "피규어", "네도로이드", "이미지 생성", "캐릭터", "Nendoroid"],
+  title: "FiguresAI - 당신의 공간을 위한 피규어 디퓨저",
+  description: "공간에서의 향기를 간직할, AI가 만드는 특별한 피규어. 이미지를 업로드하고 원하는 스타일을 선택하면 AI가 당신만의 피규어 디퓨저를 만들어드립니다.",
+  keywords: ["AI", "피규어", "디퓨저", "향기", "공간", "인테리어", "네도로이드", "이미지 생성"],
   authors: [{ name: "FiguresAI Team" }],
   openGraph: {
-    title: "FiguresAI - AI 네도로이드 피규어 생성기",
-    description: "AI로 만드는 나만의 네도로이드 스타일 피규어",
+    title: "FiguresAI - 당신의 공간을 위한 피규어 디퓨저",
+    description: "공간에서의 향기를 간직할, AI가 만드는 특별한 피규어",
     url: "https://figuresai.com",
     siteName: "FiguresAI",
     locale: "ko_KR",
