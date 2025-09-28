@@ -124,6 +124,48 @@ export function compressBase64Image(
   });
 }
 
+// 정사각형 캔버스에 맞춰 패딩 후 압축 (비율 유지, 여백 채우기)
+export function fitToSquareBase64(
+  base64: string,
+  size: number = 1024,
+  background: string = '#ffffff',
+  quality: number = 0.9
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+
+    img.onload = () => {
+      const { width, height } = img;
+      // 정사각형 캔버스 설정
+      canvas.width = size;
+      canvas.height = size;
+
+      // 배경 채우기
+      if (ctx) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      // 이미지가 정사각형 안에 최대한 크게 들어가도록 비율 유지 스케일 계산
+      const scale = Math.min(size / width, size / height);
+      const drawWidth = Math.round(width * scale);
+      const drawHeight = Math.round(height * scale);
+      const dx = Math.round((size - drawWidth) / 2);
+      const dy = Math.round((size - drawHeight) / 2);
+
+      ctx?.drawImage(img, dx, dy, drawWidth, drawHeight);
+
+      const squared = canvas.toDataURL('image/jpeg', quality);
+      resolve(squared);
+    };
+
+    img.onerror = () => reject(new Error('정사각형 변환 실패'));
+    img.src = base64;
+  });
+}
+
 // 이미지 크기 계산
 function calculateDimensions(
   originalWidth: number,

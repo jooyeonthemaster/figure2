@@ -34,34 +34,6 @@ export const FIGURE_STYLES = [
   },
 ] as const;
 
-// 컬러 팔레트
-export const COLOR_PALETTES = [
-  {
-    name: 'Neon Pink',
-    colors: ['#ff2d95', '#ff69b4', '#ffc0cb', '#ffe4e1'],
-    description: '네온 핑크 계열'
-  },
-  {
-    name: 'Cyber Blue',
-    colors: ['#00e5ff', '#87ceeb', '#b0e0e6', '#e0f6ff'],
-    description: '사이버 블루 계열'
-  },
-  {
-    name: 'Electric Purple',
-    colors: ['#8a2be2', '#9370db', '#dda0dd', '#e6e6fa'],
-    description: '일렉트릭 퍼플 계열'
-  },
-  {
-    name: 'Neon Yellow',
-    colors: ['#ffe27a', '#ffff00', '#fffacd', '#fffff0'],
-    description: '네온 옐로우 계열'
-  },
-  {
-    name: 'Pastel Rainbow',
-    colors: ['#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff'],
-    description: '파스텔 무지개'
-  },
-] as const;
 
 // 파일 설정
 export const FILE_CONFIG = {
@@ -160,29 +132,8 @@ export const SUCCESS_MESSAGES = {
   imageDownloaded: '⬇️ 이미지가 다운로드되었습니다!',
 } as const;
 
-// 스토리지 키
-export const STORAGE_KEYS = {
-  userPreferences: 'figuresai_user_preferences',
-  generationHistory: 'figuresai_generation_history',
-  favoriteStyles: 'figuresai_favorite_styles',
-  lastUsedColors: 'figuresai_last_colors',
-} as const;
 
-// 데모 데이터
-export const DEMO_IMAGES = [
-  '/demo/sample-1.png',
-  '/demo/sample-2.png',
-  '/demo/sample-3.png',
-  '/demo/sample-4.png',
-] as const;
 
-// 소셜 미디어 링크
-export const SOCIAL_LINKS = {
-  twitter: 'https://twitter.com/figuresai',
-  instagram: 'https://instagram.com/figuresai',
-  discord: 'https://discord.gg/figuresai',
-  github: 'https://github.com/figuresai',
-} as const;
 
 // 앱 정보
 export const APP_INFO = {
@@ -192,5 +143,7 @@ export const APP_INFO = {
   author: 'FiguresAI Team',
   url: 'https://figuresai.com',
 } as const;
+
+
 
 

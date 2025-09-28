@@ -16,6 +16,7 @@ import {
 import { db } from "./firebase";
 import { GenerationHistory, UserProfile, Order, OrderStatus, ShippingInfo } from "@/types";
 import { compressBase64Image } from "./utils";
+import { fitToSquareBase64 } from "./storage";
 // import { uploadImageToStorage } from "./storage"; // Firebase Storage 비활성화
 
 // 생성 히스토리 저장 (이미지는 Storage에 저장)
@@ -37,7 +38,7 @@ export async function saveGenerationHistory(
       timestamp: Date.now()
     };
     
-    // 2. 생성된 이미지들 처리 (Firestore에 직접 저장)
+    // 2. 생성된 이미지들 처리 (정사각형 패딩 + 압축 후 Firestore 저장)
     let generatedImageUrls: string[] = [];
     
     console.log(`💾 Processing ${generatedImages.length} images for Firestore storage...`);
@@ -49,31 +50,33 @@ export async function saveGenerationHistory(
       console.log(`📊 Generated image ${i + 1} size: ${(imageSize / 1024).toFixed(2)}KB`);
       
       try {
-        // 이미지 압축 적용 (목표: 1MB 이하)
-        const compressedImage = await compressBase64Image(image, 1000, 0.8);
+        // 1) 정사각형 패딩해 우리 비율(size=1024)로 통일
+        const squared = await fitToSquareBase64(image, 1024, '#ffffff', 0.92);
+        // 2) 추가 압축 (목표: 950KB 이하)
+        const compressedImage = await compressBase64Image(squared, 950, 0.82);
         const compressedSize = compressedImage.length;
         
         console.log(`🗜️ Image ${i + 1} compressed: ${(imageSize / 1024).toFixed(2)}KB → ${(compressedSize / 1024).toFixed(2)}KB`);
         
-        // 압축된 이미지가 여전히 1.5MB를 초과하면 제외
-        if (compressedSize <= 1500000) {
+        // Firestore 필드 제한(~1MB) 안전권 950KB 수준으로 컷오프
+        if (compressedSize <= 950000) {
           generatedImageUrls.push(compressedImage);
           console.log(`✅ Image ${i + 1} saved to Firestore after compression`);
         } else {
-          console.log(`⚠️ Image ${i + 1} still too large after compression (${(compressedSize / 1024).toFixed(2)}KB > 1500KB), skipping`);
+          console.log(`⚠️ Image ${i + 1} still too large after compression (${(compressedSize / 1024).toFixed(2)}KB > 950KB), skipping`);
         }
         
       } catch (error) {
         console.error(`❌ Failed to compress image ${i + 1}:`, error);
         
-        // 압축 실패 시 원본 크기 확인 후 저장
-        if (imageSize <= 1500000) {
-          generatedImageUrls.push(image);
-          console.log(`🔄 Image ${i + 1} saved without compression as fallback`);
-        } else {
-          console.log(`⚠️ Image ${i + 1} too large and compression failed, skipping`);
-        }
+        // 실패 시 저장 스킵 (필드 한도 보호)
+        console.log(`⚠️ Image ${i + 1} skipped due to compression failure`);
       }
+    }
+
+    // 다중 생성된 경우도 1장만 저장해 필드 한도 보호
+    if (generatedImageUrls.length > 1) {
+      generatedImageUrls = generatedImageUrls.slice(0, 1);
     }
 
     // 저장할 이미지가 없으면 에러

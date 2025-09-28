@@ -57,7 +57,7 @@ function DefaultFigure() {
 }
 
 // 안전한 3D 모델 로더 (파일 존재 시에만 로드)
-function SafeFigureModel() {
+function SafeFigureModel({ onLoaded }: { onLoaded: () => void }) {
   const [useDefault, setUseDefault] = useState(true);
   
   // 3D 모델 파일이 있는지 확인
@@ -75,21 +75,28 @@ function SafeFigureModel() {
   }, []);
 
   if (useDefault) {
-    return <DefaultFigure />;
+    // 모델이 없거나 아직 확인되지 않았을 때는 아무것도 렌더하지 않음
+    return null;
   }
 
   // 3D 모델 파일이 있을 때만 로드
   return (
-    <Suspense fallback={<DefaultFigure />}>
-      <ActualModel />
+    <Suspense fallback={null}>
+      <ActualModel onLoaded={onLoaded} />
     </Suspense>
   );
 }
 
 // 실제 3D 모델 컴포넌트
-function ActualModel() {
+function ActualModel({ onLoaded }: { onLoaded: () => void }) {
   const { scene } = useGLTF('/models/figure.glb');
   const modelRef = useRef<THREE.Group>(null);
+  
+  // 컴포넌트가 마운트되면(= 모델 로딩 완료) 상위에 알림
+  useEffect(() => {
+    onLoaded();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   
   useFrame(({ clock }) => {
     if (modelRef.current) {
@@ -176,7 +183,7 @@ function ParticleEffects() {
 }
 
 // 3D 씬 컴포넌트
-function Scene() {
+function Scene({ onModelLoaded }: { onModelLoaded: () => void }) {
   return (
     <>
       {/* 조명 설정 */}
@@ -196,7 +203,7 @@ function Scene() {
       <Environment preset="dawn" />
       
       {/* 메인 피규어 3D 모델 */}
-      <SafeFigureModel />
+      <SafeFigureModel onLoaded={onModelLoaded} />
       
       {/* 파티클 효과 */}
       <ParticleEffects />
@@ -240,7 +247,8 @@ interface ThreeHomePageProps {
 }
 
 export default function ThreeHomePage({ onCreateClick, onGalleryClick }: ThreeHomePageProps) {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isCanvasReady, setIsCanvasReady] = useState(false);
+  const [isModelLoaded, setIsModelLoaded] = useState(false);
 
   return (
     <div className="relative w-full h-full overflow-hidden">
@@ -256,15 +264,15 @@ export default function ThreeHomePage({ onCreateClick, onGalleryClick }: ThreeHo
           alpha: true,
           powerPreference: "high-performance"
         }}
-        onCreated={() => setIsLoaded(true)}
+        onCreated={() => setIsCanvasReady(true)}
       >
-        <Suspense fallback={null}>
-          <Scene />
+        <Suspense fallback={null}> 
+          <Scene onModelLoaded={() => setIsModelLoaded(true)} />
         </Suspense>
       </Canvas>
 
       {/* 로딩 오버레이 */}
-      {!isLoaded && <ThreeLoading />}
+      {!(isCanvasReady && isModelLoaded) && <ThreeLoading />}
     </div>
   );
 }

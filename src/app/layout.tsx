@@ -48,7 +48,11 @@ export default function RootLayout({
     <html lang="ko" className="dark">
       <head>
         <meta name="google" content="notranslate" />
-        <meta httpEquiv="Content-Security-Policy" content="frame-src 'self' https://accounts.google.com;" />
+        {/* Firebase Auth(Google) 팝업/iframe 허용: accounts.google.com + firebaseapp/web.app */}
+        <meta
+          httpEquiv="Content-Security-Policy"
+          content="frame-src 'self' https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://*.google.com https://*.gstatic.com;"
+        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

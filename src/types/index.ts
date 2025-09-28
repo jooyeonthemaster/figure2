@@ -60,11 +60,6 @@ export interface ConvertToWhiteRequest {
   viewType: 'front' | 'back';
 }
 
-// 컬러 팔레트 타입
-export interface ColorPalette {
-  name: string;
-  colors: string[];
-}
 
 // 파일 업로드 타입
 export interface FileUpload {

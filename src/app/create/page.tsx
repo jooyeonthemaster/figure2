@@ -32,6 +32,7 @@ export default function HomePage() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [savedToGallery, setSavedToGallery] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
 
   // 토스트 알림 함수
   const showToast = (type: Toast['type'], title: string, message?: string) => {
@@ -52,8 +53,7 @@ export default function HomePage() {
   // 이미지 업로드 핸들러
   const handleImageUpload = (file: FileUpload) => {
     setUploadedImage(file);
-    showToast('success', '이미지 업로드 완료!', '프롬프트를 입력하거나 바로 생성하세요.');
-    setTimeout(() => setCurrentStep('prompt'), 500);
+    showToast('success', '이미지 업로드 완료!', '이미지를 확인한 뒤 다음을 눌러 진행하세요.');
   };
 
   const handleImageRemove = () => {
@@ -313,6 +313,26 @@ export default function HomePage() {
                 onImageRemove={handleImageRemove}
                 currentImage={uploadedImage}
               />
+
+              {/* 업로드 후 진행 버튼 */}
+              {uploadedImage && (
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <Button
+                    onClick={() => setCurrentStep('prompt')}
+                    variant="primary"
+                    size="md"
+                  >
+                    다음
+                  </Button>
+                  <Button
+                    onClick={handleImageRemove}
+                    variant="outline"
+                    size="md"
+                  >
+                    다시 선택
+                  </Button>
+                </div>
+              )}
             </motion.div>
           )}
 
@@ -419,22 +439,68 @@ export default function HomePage() {
                 </p>
         </div>
 
-              {/* 결과 이미지 */}
+              {/* 결과 이미지 (탭하여 원본/결과 전환) */}
               <div className="space-y-4 mb-8">
                 {generatedResult.data?.frontView && (
                   <motion.div
-                    className="relative aspect-square rounded-2xl overflow-hidden border-2 border-primary/20"
+                    className="relative aspect-square rounded-2xl overflow-hidden border-2 border-primary/20 select-none cursor-pointer"
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.2, ...ANIMATION_CONFIG.spring.smooth }}
-        >
-          <Image
-                      src={generatedResult.data.frontView}
-                      alt="생성된 피규어"
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 380px) 100vw, 380px"
-                    />
+                    onClick={() => setShowOriginal(v => !v)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setShowOriginal(v => !v);
+                      }
+                    }}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {showOriginal && uploadedImage?.preview ? (
+                        <motion.div
+                          key="original"
+                          className="absolute inset-0"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                        >
+                          <Image
+                            src={uploadedImage.preview}
+                            alt="업로드한 원본 이미지"
+                            fill
+                            className="object-contain"
+                            sizes="(max-width: 380px) 100vw, 380px"
+                          />
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="result"
+                          className="absolute inset-0"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                        >
+                          <Image
+                            src={generatedResult.data.frontView}
+                            alt="생성된 피규어"
+                            fill
+                            className="object-contain"
+                            sizes="(max-width: 380px) 100vw, 380px"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* 우상단 토글 배지 */}
+                    <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs bg-black/50 text-white backdrop-blur-sm">
+                      {showOriginal ? '결과 보기' : '원본 보기'}
+                    </div>
+                    {/* 하단 힌트 */}
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[11px] text-white/90 bg-black/40 px-2 py-0.5 rounded-full">
+                      탭하여 전환
+                    </div>
                   </motion.div>
                 )}
               </div>

@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { FigureStyle, GenerateRequest, GenerateResponse, GenerateBackRequest, ConvertToWhiteRequest } from "@/types";
-import { FIGURE_STYLES, LOADING_MESSAGES, ERROR_MESSAGES } from "@/lib/constants";
+import { LOADING_MESSAGES, ERROR_MESSAGES } from "@/lib/constants";
 import { getErrorMessage, generateId } from "@/lib/utils";
 
 class GeminiService {
@@ -70,16 +70,16 @@ class GeminiService {
       const imageData = this.getBase64Data(request.imageBase64);
       const requestId = generateId(12);
       
-      // 사용자 프롬프트 기반 네도로이드 프롬프트
+      // 캐릭터 특징 보존 + 네도로이드 2등신 + 전신 + 흰색 프로토타입 생성 강제
       const baseDescription = request.customPrompt 
-        ? `Transform this character into a premium Nendoroid collectible figure. ${request.customPrompt}`
-        : `Transform this character into a premium Nendoroid collectible figure with optimal cute style`;
+        ? `CRITICAL: Analyze this reference image thoroughly and recreate the character as a FULL-BODY SINGLE-COLOR WHITE prototype Nendoroid figure with 2-HEAD-TALL PROPORTIONS (2등신). You MUST use Nendoroid deformed style: large head, small body, big round eyes, cute proportions. You MUST show the COMPLETE figure from head to feet. You MUST preserve ALL distinctive features but adapt them to Nendoroid 2등신 style: eye shape and expression, exact hairstyle and hair details, clothing design and accessories, facial features, and personality traits. ${request.customPrompt}. ABSOLUTE REQUIREMENT: Generate EVERYTHING in IDENTICAL WHITE COLOR - skin = hair = clothes = accessories = EXACT SAME WHITE. NO color variations, NO tonal differences, NO material distinctions. Think of a figure carved from a single piece of white soap.`
+        : `CRITICAL: Analyze this reference image thoroughly and recreate the character as a FULL-BODY SINGLE-COLOR WHITE prototype Nendoroid figure with 2-HEAD-TALL PROPORTIONS (2등신). You MUST use Nendoroid deformed style: large head, small body, big round eyes, cute proportions. You MUST show the COMPLETE figure from head to feet. You MUST preserve ALL distinctive features but adapt them to Nendoroid 2등신 style: eye shape and expression, exact hairstyle and hair details, clothing design and accessories, facial features, and personality traits. ABSOLUTE REQUIREMENT: Generate EVERYTHING in IDENTICAL WHITE COLOR - skin = hair = clothes = accessories = EXACT SAME WHITE. NO color variations, NO tonal differences, NO material distinctions. Think of a figure carved from a single piece of white soap.`;
         
       const figurePrompt = this.createDetailedPrompt(
         baseDescription,
-        "Nendoroid collectible figure",
-        "high-quality 3D collectible figure",
-        "clean white studio background"
+        "SINGLE-COLOR WHITE 2등신 Nendoroid figure model",
+        "identical white 3D deformed prototype model",
+        "clean gradient background"
       );
 
       // 참조 이미지와 함께 이미지 생성
@@ -153,78 +153,14 @@ class GeminiService {
     }
   }
 
-  // 뒷면 생성
+  // 뒷면 생성 (데모 모드만 지원)
   public async generateBackView(request: GenerateBackRequest): Promise<GenerateResponse> {
-    if (this.isDemoMode) {
-      return this.generateDemoBackResponse(request);
-    }
-
-    try {
-      const prompt = this.buildBackViewPrompt(request);
-      const imageData = this.getBase64Data(request.frontImage);
-      
-      const result = await this.retryApiCall(async () => {
-        if (!this.model) throw new Error('Model not initialized');
-        
-        const response = await this.model.generateContent([
-          prompt,
-          {
-            inlineData: {
-              data: imageData,
-              mimeType: this.getMimeType(request.frontImage) || "image/jpeg"
-            }
-          }
-        ]);
-
-        return response;
-      });
-
-      return this.generateDemoBackResponse(request);
-
-    } catch (error) {
-      console.error('Gemini API Error:', error);
-      return {
-        success: false,
-        error: getErrorMessage(error)
-      };
-    }
+    return this.generateDemoBackResponse(request);
   }
 
-  // 화이트 변환
+  // 화이트 변환 (데모 모드만 지원)
   public async convertToWhiteFigure(request: ConvertToWhiteRequest): Promise<GenerateResponse> {
-    if (this.isDemoMode) {
-      return this.generateDemoWhiteResponse(request);
-    }
-
-    try {
-      const prompt = this.buildWhiteConversionPrompt(request);
-      const imageData = this.getBase64Data(request.figureImage);
-      
-      const result = await this.retryApiCall(async () => {
-        if (!this.model) throw new Error('Model not initialized');
-        
-        const response = await this.model.generateContent([
-          prompt,
-          {
-            inlineData: {
-              data: imageData,
-              mimeType: this.getMimeType(request.figureImage) || "image/jpeg"
-            }
-          }
-        ]);
-
-        return response;
-      });
-
-      return this.generateDemoWhiteResponse(request);
-
-    } catch (error) {
-      console.error('Gemini API Error:', error);
-      return {
-        success: false,
-        error: getErrorMessage(error)
-      };
-    }
+    return this.generateDemoWhiteResponse(request);
   }
 
   // 가이드 기반 상세 프롬프트 생성 메서드
@@ -232,124 +168,73 @@ class GeminiService {
     baseDescription: string,
     style: string,
     quality: string = "high-quality",
-    background: string = "clean white studio background"
+    background: string = "clean gradient background"
   ): string {
-    return `🎯 MISSION: Create a ${quality} image based on the following specifications.
+    return `🎯 MISSION: Create a ${quality} white prototype figure based on the following specifications.
 
-**[CRITICAL REQUIREMENTS]**
-1. **STYLE**: ${style}
-2. **QUALITY**: Professional ${quality} rendering
-3. **BACKGROUND**: ${background}
-4. **LIGHTING**: Professional studio lighting with soft shadows
+**[CRITICAL REQUIREMENTS - MUST FOLLOW]**
+1. **NENDOROID 2등신 PROPORTIONS**: MUST be exactly 2-head-tall (head:body = 1:1 ratio)
+2. **CHARACTER ACCURACY**: PERFECTLY recreate the reference image's character features
+3. **FULL BODY FIGURE**: MUST show complete full-body figure from head to feet
+4. **NENDOROID DEFORMED STYLE**: Large head, small body, big round eyes, cute proportions
+5. **STYLE**: ${style} - SINGLE-COLOR WHITE ONLY  
+6. **COLORS**: ABSOLUTELY NO COLOR VARIATIONS - IDENTICAL WHITE FOR EVERYTHING
+7. **MATERIAL**: Unpainted white plastic prototype appearance
+8. **BACKGROUND**: ${background} - NO platforms, pedestals, or stands
+9. **LIGHTING**: Flat even lighting with NO shadow variations
 
 **DETAILED DESCRIPTION:**
 ${baseDescription}
 
+**MANDATORY CHARACTER PRESERVATION (adapted to Nendoroid 2등신 style):**
+- EXACT eye shape, size, and expression from reference image but make them BIG and ROUND
+- PRECISE hairstyle, hair texture, and hair accessories adapted to cute deformed style
+- ACCURATE clothing design, fabric details, and outfit accessories on small deformed body
+- CORRECT facial features, expressions, and personality in Nendoroid cute style
+- PROPER 2등신 body proportions: large head = small body size
+- ALL distinctive elements that make this character unique but in Nendoroid deformed style
+- DO NOT create realistic, tall, or normal human proportions
+- FORCE 2-head-tall proportions regardless of original character design
+
+**MANDATORY SINGLE-COLOR WHITE RESTRICTIONS:**
+- SKIN = HAIR = CLOTHES = ACCESSORIES = EYES = EXACT SAME WHITE COLOR
+- NO skin tones (no beige, cream, peach, tan) - IDENTICAL WHITE
+- NO hair color variations (no light gray, dark gray) - IDENTICAL WHITE  
+- NO clothing color differences (no fabric tones, material colors) - IDENTICAL WHITE
+- NO shadow variations, NO depth tones, NO form lighting
+- Eliminate ALL color distinctions between body parts and materials
+- Think of a figure dipped in white paint - every surface identical
+- UNIFORM COLOR AESTHETIC: Single flat white tone across entire figure
+
 **TECHNICAL SPECIFICATIONS:**
-- High resolution output
-- Clean, professional finish
-- Proper depth and dimension
-- Realistic material representation
+- High resolution IDENTICAL WHITE prototype model in 2등신 Nendoroid style
+- COMPLETE full-body figure showing entire character from head to feet in 2-head-tall proportions
+- Large head (50% of total height) + small body (50% of total height)
+- Big round eyes, cute deformed features - ALL IN IDENTICAL WHITE
+- Clean, professional finish with Nendoroid aesthetic
+- Define depth and dimension through SHAPE ONLY, not color variations
+- Single white color material representation - NO tonal differences whatsoever
+- NO base, platform, or pedestal
+- DO NOT crop or cut off any body parts
+- Show the character's complete outfit and accessories adapted to small deformed body - ALL IN IDENTICAL WHITE
+- NEVER create realistic or normal human proportions
+- Use ONLY shape, form, and outline to define all features - ZERO color distinctions
 
 **FINAL OUTPUT REQUIREMENTS:**
-✓ Single high-quality image
-✓ Professional photography quality
-✓ Clean composition
-✓ Proper lighting and shadows
+✓ Character features IDENTICAL to reference image but in Nendoroid 2등신 style
+✓ COMPLETE full-body figure visible from head to feet in 2-head-tall proportions
+✓ Large head = small body size (1:1 ratio)
+✓ SINGLE-COLOR WHITE figure with cute deformed style
+✓ Professional prototype photography quality  
+✓ Clean gradient background composition
+✓ ABSOLUTELY NO COLOR VARIATIONS - skin/hair/clothes/accessories all IDENTICAL WHITE
+✓ NO cropping or partial body shots
+✓ NO realistic or normal human proportions
+✓ NO tonal differences, shadow variations, or material color distinctions
 
-EXECUTE: Create the specified image with all requirements met.`;
+EXECUTE: Create the FULL-BODY 2등신 Nendoroid SINGLE-COLOR WHITE prototype figure with ZERO TONAL VARIATIONS but PERFECT character accuracy in deformed cute style.`;
   }
 
-  // 프롬프트 생성 메서드들 (규칙 기반)
-  private buildFigurePrompt(request: GenerateRequest): string {
-    const { style, colors, customPrompt } = request;
-    
-    return `
-🎯 CHARACTER PERSONALITY & STYLE REQUIREMENTS:
-- Transform this character into a premium Nendoroid collectible figure
-- CRITICAL: Preserve ALL unique character traits, personality, and distinctive features
-- Style preference: ${style?.description || 'auto-style'}
-
-🚨 MANDATORY: Even if the source image is flat, 2D artwork, or simple drawing, 
-you MUST create a realistic 3D Nendoroid figure that captures the character's 
-essence and personality in physical collectible form.
-
-🎨 VISUAL SPECIFICATIONS:
-- Create a 1.5-head-tall Nendoroid figure (head is 1/3 of total height)
-- Use ${style?.category || 'cute'} style characteristics
-- Apply these color preferences: ${colors?.join(', ') || 'original colors'}
-- Material: High-quality PVC/ABS plastic finish
-- Surface: Smooth, premium collectible quality
-
-🔧 TECHNICAL REQUIREMENTS:
-- 3D printing compatible design
-- Minimum 3mm thickness for all parts
-- Articulated joints (neck, arms, waist)
-- Stable base for standing
-- Interchangeable parts compatibility
-
-📐 COMPOSITION:
-- Front-facing view
-- Clean white background
-- Professional product photography lighting
-- Sharp focus, high resolution
-- Commercial product presentation
-
-${customPrompt ? `\n🎭 ADDITIONAL CUSTOM REQUIREMENTS:\n${customPrompt}` : ''}
-
-Please analyze this image and provide detailed description for creating a Nendoroid figure in ${style?.name || 'cute'} style.
-Focus on character features, proportions, colors, and design elements that would work well for a collectible figure.
-`;
-  }
-
-  private buildBackViewPrompt(request: GenerateBackRequest): string {
-    const { style, customPrompt } = request;
-    
-    return `
-🔄 BACK VIEW GENERATION:
-Based on the front view Nendoroid figure provided, create the corresponding back view.
-
-🎯 REQUIREMENTS:
-- Maintain exact same style: ${style.description}
-- Preserve all design elements and proportions
-- Show back details (hair, clothing, accessories)
-- Keep same lighting and background
-- Ensure design consistency with front view
-
-📐 TECHNICAL SPECS:
-- Same 1.5-head-tall proportions
-- Matching material finish
-- Consistent color palette
-- Professional product photography
-
-${customPrompt ? `\n🎭 ADDITIONAL REQUIREMENTS:\n${customPrompt}` : ''}
-
-Create a perfect back view companion to the front view figure!
-`;
-  }
-
-  private buildWhiteConversionPrompt(request: ConvertToWhiteRequest): string {
-    return `
-🎨 WHITE FIGURE CONVERSION:
-Convert this ${request.viewType} view Nendoroid figure to a clean white version.
-
-🎯 REQUIREMENTS:
-- Transform all colored parts to clean white
-- Maintain all details and textures
-- Preserve shadows and depth
-- Keep original proportions exactly
-- Professional white figure presentation
-
-🔧 SPECIFICATIONS:
-- Pure white PVC/ABS material appearance
-- Subtle gray shadows for depth
-- Clean white background
-- Product photography quality
-- Prototype/unpainted figure aesthetic
-
-Create a beautiful white prototype version perfect for customization!
-`;
-  }
 
   // 유틸리티 메서드들
   private getBase64Data(base64String: string): string {
